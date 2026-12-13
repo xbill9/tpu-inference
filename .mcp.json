@@ -4,6 +4,11 @@
       "command": "/home/xbill/tpu-inference/tpu-vllm-v5e1-2b/mcp-run.sh",
       "args": [],
       "env": {}
+    },
+    "tpu-vllm-v5e1-2b-adk": {
+      "command": "/home/xbill/tpu-inference/tpu-vllm-v5e1-2b-adk/mcp-run.sh",
+      "args": [],
+      "env": {}
     }
   }
 }

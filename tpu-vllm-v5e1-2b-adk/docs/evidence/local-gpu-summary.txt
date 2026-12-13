@@ -1,0 +1,31 @@
+# adk-hello-world-gemma4-local's eval summary (GTX 1650 Ti, llama.cpp, 2026-12-12), copied from ~/adk-hello-world-gemma4-local/docs/evidence/summary.txt
+== e2b-retry-difftool: 199 of 200 passed, median 0.91 s per case
+   city 20/20  alias 20/20  iana 20/20  weather 19/20  both 20/20  no-tool 20/20  unknown 20/20  follow-up 20/20  two-cities 20/20  difference 20/20
+   failures: wrong or extra tool calls 1
+   hour differences stated: {'17': 20} (expected 17)
+   weather answered without calling the tool: 0, of which no weather given: 0
+== e2b-retry: 199 of 200 passed, median 0.95 s per case
+   city 20/20  alias 20/20  iana 20/20  weather 20/20  both 20/20  no-tool 20/20  unknown 20/20  follow-up 20/20  two-cities 20/20  difference 19/20
+   failures: wrong hour difference 1
+   hour differences stated: {'17': 19, '16': 1} (expected 17)
+   weather answered without calling the tool: 0, of which no weather given: 0
+== e2b: 190 of 200 passed, median 0.95 s per case
+   city 19/20  alias 20/20  iana 20/20  weather 19/20  both 20/20  no-tool 20/20  unknown 20/20  follow-up 19/20  two-cities 16/20  difference 17/20
+   failures: empty reply after tool calls 6, no tool call 1, wrong hour difference 3
+   hour differences stated: {'17': 17, '16': 3} (expected 17)
+   weather answered without calling the tool: 1, of which no weather given: 1
+== e4b-retry-difftool: 186 of 200 passed, median 1.51 s per case
+   city 20/20  alias 20/20  iana 19/20  weather 9/20  both 19/20  no-tool 20/20  unknown 20/20  follow-up 20/20  two-cities 20/20  difference 19/20
+   failures: empty reply after tool calls 2, no tool call 11, wrong or extra tool calls 1
+   hour differences stated: {'17': 19} (expected 17)
+   weather answered without calling the tool: 11, of which no weather given: 11
+== e4b-retry: 175 of 200 passed, median 1.56 s per case
+   city 20/20  alias 20/20  iana 20/20  weather 8/20  both 20/20  no-tool 20/20  unknown 20/20  follow-up 20/20  two-cities 20/20  difference 7/20
+   failures: no tool call 12, wrong hour difference 13
+   hour differences stated: {'17': 7, '5': 10, '12': 1, '16': 2} (expected 17)
+   weather answered without calling the tool: 12, of which no weather given: 12
+== e4b: 162 of 200 passed, median 1.53 s per case
+   city 19/20  alias 15/20  iana 14/20  weather 13/20  both 19/20  no-tool 20/20  unknown 19/20  follow-up 15/20  two-cities 18/20  difference 10/20
+   failures: empty reply after tool calls 20, no tool call 8, wrong hour difference 9, tool-call markup in the reply 1
+   hour differences stated: {'17': 9, '5': 7, '16': 2, '9': 1} (expected 17)
+   weather answered without calling the tool: 7, of which no weather given: 7

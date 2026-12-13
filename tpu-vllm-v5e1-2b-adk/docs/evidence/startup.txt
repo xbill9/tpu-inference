@@ -1,0 +1,5 @@
+# make wait, 2026-12-13 (times EST). Queued resource createTime 2026-12-13T18:16:11Z = 13:16:11 EST; node terminationTimestamp 2026-12-13T20:16:47Z
+13:35:54 vLLM up: http://34.186.26.36:8000/v1
+
+[exited with code 0]
+0:19:43

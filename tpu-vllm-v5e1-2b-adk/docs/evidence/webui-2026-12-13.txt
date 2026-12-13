@@ -1,0 +1,6 @@
+# ADK web UI (make web, http://127.0.0.1:8766/dev-ui/?app=hello_gemma) in Chrome, 2026-12-13 13:37 EST.
+# Events as the page listed them, read off the screenshot.
+#1 What time is it in Seoul, and how many hours ahead of London is it?
+#2 get_current_time("Seoul")  get_time_difference
+#3 get_current_time  get_time_difference   (responses)
+#4 The current time in Seoul is 03:37:20 on 2026-12-14 (KST+0900). Seoul is 9 hours ahead of London.

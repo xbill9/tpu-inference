@@ -1,0 +1,5 @@
+# make run, 2026-12-13 13:36 EST, i7-1360P laptop -> vLLM on tpu-vllm-v5e1-2b-adk-node (us-west4-a)
+# printf 'What time is it in Tokyo?\nAnd the weather in Paris?\nHow many hours ahead of Los Angeles is Tokyo?\nexit\n' | make -s run
+[weather_time_agent]: The current time in Tokyo is 2026-12-14 03:36:09 JST+0900.
+[weather_time_agent]: I am sorry, but live weather information for Paris is not available because this demo has no weather data provider configured.
+[weather_time_agent]: Tokyo is 17 hours ahead of Los Angeles.

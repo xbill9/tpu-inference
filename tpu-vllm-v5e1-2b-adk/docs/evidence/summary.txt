@@ -1,0 +1,5 @@
+== e2b-tpu: 199 of 200 passed, median 1.42 s per case
+   city 19/20  alias 20/20  iana 20/20  weather 20/20  both 20/20  no-tool 20/20  unknown 20/20  follow-up 20/20  two-cities 20/20  difference 20/20
+   failures: empty reply after tool calls 1
+   hour differences stated: {'17': 20} (expected 17)
+   weather answered without calling the tool: 0, of which no weather given: 0

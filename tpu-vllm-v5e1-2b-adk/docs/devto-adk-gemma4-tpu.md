@@ -237,7 +237,7 @@ The strategy for running the ADK hello world from a laptop CPU against Gemma 4 o
 - [ADK 2.x hello world](https://github.com/xbill9/adk-hello-world)
 - [Agent Development Kit](https://google.github.io/adk-docs/)
 - [vLLM TPU](https://github.com/vllm-project/tpu-inference)
-- [Cloud TPU flex-start](https://cloud.google.com/tpu/docs/flex-start)
+- [Cloud TPU queued resources](https://docs.cloud.google.com/tpu/docs/queued-resources)
 - [Gemma 4 E2B on Hugging Face](https://huggingface.co/google/gemma-4-E2B-it)
 - [LiteLLM](https://github.com/BerriAI/litellm)
 

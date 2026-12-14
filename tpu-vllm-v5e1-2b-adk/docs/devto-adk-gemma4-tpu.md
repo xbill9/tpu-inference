@@ -1,16 +1,16 @@
 ---
 title: "The ADK Hello World on a Laptop CPU, With Gemma 4 on a Cloud TPU"
 published: false
-description: "The ADK 2.x hello world agent runs on a laptop CPU and sends every model call to Gemma 4 E2B on vLLM on one Cloud TPU v5e chip. Scored by code over 200 sessions, it answers right 199 times in 200, the same count as the 4 GB laptop GPU build."
+description: "The ADK 2.x hello world agent runs on a laptop CPU and sends every model call to Gemma 4 E2B on vLLM on one Cloud TPU v5e chip. Scored by code over 200 sessions, it answers right 199 times in 200, at 1.42 seconds per question."
 tags: gemma, adk, tpu, vllm
 cover_image: https://raw.githubusercontent.com/xbill9/tpu-inference/main/tpu-vllm-v5e1-2b-adk/docs/devto-cover.8fc08050.jpg
 ---
 
-The ADK 2.x hello world agent answers right 199 times in 200 with its agent loop on a laptop CPU and its model, Gemma 4 E2B, on one Cloud TPU v5e chip. That is the same count the agent scored with the model on a 4 GB laptop GPU. A question takes 1.42 seconds at the median, against 0.91 on the GPU.
+The ADK 2.x hello world agent can keep its whole agent loop on a laptop and borrow a Cloud TPU for the model. ADK, LiteLLM, the tools and the web UI run on the laptop CPU. Gemma 4 E2B runs in vLLM on one Cloud TPU v5e chip, and every model call crosses the internet to it. Scored by code over 200 sessions, the agent answers right 199 times in 200, at 1.42 seconds per question at the median.
 
-The agent is the weather and time agent from the ADK quickstart, with two additions from the laptop GPU build: a retry for empty turns and a tool that computes the hours between two cities. ADK, LiteLLM, the tools and the web UI run on the laptop. vLLM serves the model on a flex-start TPU v5e-1 in us-west4-a, and every model call crosses the internet to it.
+The agent is the weather and time agent from the ADK quickstart, with two additions: a retry for empty turns and a tool that computes the hours between two cities. The TPU is a flex-start v5e-1 in us-west4-a, created and deleted by `make`.
 
-This article provides a step by step guide to running the ADK 2.x hello world on a local CPU against Gemma 4 E2B served by vLLM on a Cloud TPU v5e-1. The same 10-case eval as the laptop GPU build scores 200 sessions from ADK's own events.
+This article provides a step by step guide to running the ADK 2.x hello world on a local CPU against Gemma 4 E2B served by vLLM on a Cloud TPU v5e-1, then scoring it with a 10-case eval over 200 ADK sessions.
 
 https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk
 
@@ -18,17 +18,17 @@ https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk
 
 #### The Findings
 
-**The agent answers right 199 times in 200 with the model on the TPU.** The laptop GPU build of the same agent also scored 199 of 200. The one failure is the empty reply that build already knew: a correct `get_current_time("Tokyo")` call, then a final turn with no text that stayed empty after both retries.
+**The agent answers right 199 times in 200.** The one failure is an empty reply: a correct `get_current_time("Tokyo")` call, then a final turn with no text that stayed empty after both retries.
 
-**The time difference came from the tool in every session.** All 20 runs of the difference question stated 17 hours, the right answer.
+**Every time difference came from the tool.** All 20 runs of the difference question stated 17 hours, the right answer.
 
-**A question takes 1.42 s at the median, against 0.91 s on the laptop GPU.** One request from the laptop to the TPU took about 0.157 s there and back, and a question that uses a tool makes at least two model calls. How the rest splits between decode and sampling was not measured.
+**A question takes 1.42 s at the median.** One request from the laptop to the TPU took 0.157 s there and back, and a question that uses a tool makes at least two model calls, so about 0.3 s of a tool question is the trip to the TPU (two times 0.157 s, arithmetic). How the rest splits between decode and sampling was not measured.
 
 **What to do with it.**
 
-- 🟢 Keep the agent on the laptop and put the model on a TPU when the laptop has no GPU. The pass count held at 199 of 200.
+- 🟢 Keep the agent where you develop and put only the model on the TPU. Nothing but Python packages is installed on the laptop.
 - 🟢 Send the model's sampling settings with each request. vLLM on this rig ignores the checkpoint's defaults.
-- ⚠️ Expect about half a second more per question than the local GPU build (1.42 s against 0.91 s).
+- ⚠️ Every model call pays the round trip to the TPU, and a tool question pays it at least twice.
 - ⚠️ Flex-start capacity ends at its run limit. Allow 20 minutes from the request to a serving model.
 
 ---
@@ -82,7 +82,7 @@ vllm serve google/gemma-4-E2B-it --max-model-len 16384 --tensor-parallel-size 1 
 
 #### Step 3 — Pointing ADK at the TPU
 
-The agent is the laptop GPU build's, with the model name and address changed. LiteLLM's `openai/` prefix sends the request to vLLM's OpenAI-compatible API:
+LiteLLM's `openai/` prefix sends ADK's model calls to vLLM's OpenAI-compatible API. The model name and the address come from the environment:
 
 ```python
 root_agent = Agent(
@@ -104,7 +104,7 @@ root_agent = Agent(
 
 #### Step 4 — Sampling Travels With the Request
 
-vLLM starts with `--generation-config vllm`, so it ignores the sampling defaults in Gemma 4's `generation_config.json`. The laptop GPU build had them as llama.cpp server defaults. Here the agent sends them with every request:
+vLLM starts with `--generation-config vllm`, so it ignores the sampling defaults in Gemma 4's `generation_config.json`. The agent sends them with every request instead:
 
 ```python
 def sampling() -> dict[str, Any]:
@@ -119,7 +119,7 @@ def sampling() -> dict[str, Any]:
     return kw
 ```
 
-Temperature 1.0, top-k 64 and top-p 0.95 match the laptop GPU build's eval, so the two pass counts compare.
+Temperature 1.0, top-k 64 and top-p 0.95 are the values in the checkpoint's `generation_config.json`.
 
 ---
 
@@ -154,7 +154,7 @@ Both tools were called in one turn, and 9 hours is right for December.
 
 #### Step 7 — The Eval
 
-`eval/run_eval.py` is the laptop GPU build's eval. Ten questions run as ADK sessions through ADK's `Runner`, 20 times each. Every session is scored by code from the events ADK records: which tools were called and for which city, whether the reply repeats the time the tool returned, gives no weather, invents no time for an unknown city, and states the right hour difference.
+`eval/run_eval.py` runs ten questions as ADK sessions through ADK's `Runner`, 20 times each. Every session is scored by code from the events ADK records: which tools were called and for which city, whether the reply repeats the time the tool returned, gives no weather, invents no time for an unknown city, and states the right hour difference.
 
 ```bash
 make eval        # 200 sessions into results/e2b-tpu.jsonl
@@ -196,21 +196,13 @@ google-adk 2.16 also caps opentelemetry at 1.45 and websockets below 16. pip wil
 
 #### Compare and Contrast
 
-The same agent, the same eval and the same sampling, with the model in two places:
-
-| Where the model runs | Passed | Median s per case |
-| :--- | ---: | ---: |
-| 🥇 Cloud TPU v5e-1, vLLM, bf16 | 199/200 | 1.42 |
-| 🥇 GTX 1650 Ti 4 GB, llama.cpp, QAT Q4_0 | 199/200 | 0.91 |
-
-- **TPU.** 🟢 199 of 200 with the bf16 checkpoint. 🟢 Nothing to install on the laptop but Python packages. ⚠️ 1.42 s per question. ⚠️ About 20 minutes to start, and the TPU ends at its run limit.
-- **Laptop GPU.** 🟢 0.91 s per question. 🟢 No cloud account. ⚠️ Needs an NVIDIA card and llama.cpp built with CUDA.
+PENDING: the agent on the laptop against the same agent on the TPU VM, from the second article's runs.
 
 ---
 
 #### So, Which One?
 
-For a laptop with an NVIDIA GPU, the local build: same pass count, faster answers and nothing to provision. For a laptop without one, this rig gives the same agent the same 199 of 200, at about half a second more per question and twenty minutes of start-up.
+PENDING: written from the same runs.
 
 ---
 
@@ -218,13 +210,13 @@ For a laptop with an NVIDIA GPU, the local build: same pass count, faster answer
 
 The goal of this article was to run the ADK 2.x hello world agent on a laptop CPU with Gemma 4 E2B served from a Cloud TPU, and measure how often it answers right. The key to the solution was vLLM's OpenAI-compatible server on a flex-start TPU v5e-1, reached by ADK's LiteLLM model with Gemma 4's sampling sent in every request. The results were:
 
-- 🟢 199 of 200 sessions right, the same as the laptop GPU build.
+- 🟢 199 of 200 sessions right.
 - 🟢 Every stated time difference was right, from the tool.
 - ⚠️ One empty reply after a correct tool call survived both retries.
-- ⚠️ 1.42 s per question at the median, against 0.91 s on the laptop GPU.
+- ⚠️ 1.42 s per question at the median, with every model call crossing the internet to the TPU.
 - 🟢 The CLI and the ADK web UI both work against the TPU with no change but the endpoint.
 
-Scope: one laptop (i7-1360P) and one Cloud TPU v5e-1 in us-west4-a, vLLM `0.35.0rc1.dev639+gb54e0cc44`, ADK 2.16.1, LiteLLM 1.113.4, Python 3.14.7, on 2026-12-13. Gemma 4 E2B bf16 (`google/gemma-4-E2B-it`), one request at a time, thinking off, temperature 1.0, top-k 64, top-p 0.95. Ten cases, 20 sampled sessions each; the 20 sessions of a case share its question, so the 200 are not fully independent. The laptop GPU figures come from that build's own eval on 2026-12-12, on a different laptop (i7-10750H, GTX 1650 Ti) with QAT Q4_0 weights, so the two medians differ in weights, engine, host and network as well as accelerator. Weather is never live in this agent, by design.
+Scope: one laptop (i7-1360P) and one Cloud TPU v5e-1 in us-west4-a, vLLM `0.35.0rc1.dev639+gb54e0cc44`, ADK 2.16.1, LiteLLM 1.113.4, Python 3.14.7, on 2026-12-13. Gemma 4 E2B bf16 (`google/gemma-4-E2B-it`), one request at a time, thinking off, temperature 1.0, top-k 64, top-p 0.95. Ten cases, 20 sampled sessions each; the 20 sessions of a case share its question, so the 200 are not fully independent. Weather is never live in this agent, by design.
 
 The strategy for running the ADK hello world from a laptop CPU against Gemma 4 on a Cloud TPU was validated with an incremental step by step approach.
 
@@ -233,7 +225,6 @@ The strategy for running the ADK hello world from a laptop CPU against Gemma 4 o
 #### References
 
 - [tpu-vllm-v5e1-2b-adk on GitHub](https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk)
-- [The ADK Hello World on Gemma 4, From a 4 GB Laptop GPU](https://github.com/xbill9/adk-hello-world-gemma4-local)
 - [ADK 2.x hello world](https://github.com/xbill9/adk-hello-world)
 - [Agent Development Kit](https://google.github.io/adk-docs/)
 - [vLLM TPU](https://github.com/vllm-project/tpu-inference)

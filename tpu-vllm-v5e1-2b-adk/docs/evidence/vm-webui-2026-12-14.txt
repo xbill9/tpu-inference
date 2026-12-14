@@ -1,0 +1,7 @@
+# ADK web UI on the TPU VM (make vm-web: adk web --host 127.0.0.1 --port 8766 in the agent container,
+# SSH tunnel -L 8766:127.0.0.1:8766), opened in Chrome at http://127.0.0.1:8766/dev-ui/?app=hello_gemma, 2026-12-14 ~02:00 UTC.
+# Events as the page listed them (document.body.innerText):
+#1 What time is it in Seoul, and how many hours ahead of London is it?
+#2 get_current_time("Seoul")  get_time_difference
+#3 get_current_time  get_time_difference   (responses)
+#4 The current time in Seoul is 11:00:49 AM on December 14, 2026 (KST+0900). Seoul is 9 hours ahead of London.

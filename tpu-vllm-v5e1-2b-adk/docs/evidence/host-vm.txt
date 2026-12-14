@@ -1,0 +1,8 @@
+sha256:b3adeefc1c14b9cd0e5808a962538b4a838e76fe7da5deb8c3102c478eb1eedd
+Python 3.13.18
+Name: google-adk
+Version: 2.16.1
+Name: litellm
+Version: 1.113.4
+Model name:                         AMD EPYC 7B13
+{"version":"0.35.0rc1.dev639+gb54e0cc44"}

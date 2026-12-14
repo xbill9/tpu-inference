@@ -1,0 +1,5 @@
+# The ADK agent on the TPU VM, beside vLLM. --net=host puts vLLM at 127.0.0.1:8000.
+# The agent code is mounted at /app at run time, so a change needs no rebuild.
+FROM python:3.13-slim
+RUN pip install --no-cache-dir google-adk litellm
+WORKDIR /app

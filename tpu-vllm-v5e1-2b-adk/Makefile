@@ -11,7 +11,7 @@ AGENT_ENV = GEMMA_MODEL=$(MODEL_NAME) GEMMA_API=$(API)
 OUT ?= e2b-tpu
 WEB_PORT ?= 8766
 
-.PHONY: help install up status endpoint wait run web chat eval summary down lint test
+.PHONY: help install up status endpoint wait run web chat eval summary down lint test vm-push vm-run vm-web vm-eval
 
 help:
 	@echo "make install        pip install requirements.txt into the system python3 (MCP server + ADK agent)"
@@ -24,6 +24,10 @@ help:
 	@echo "make chat           the plain vLLM chat page on http://localhost:8765"
 	@echo "make eval [OUT=x]   the 10-case hello-world eval, 20 runs each, into results/\$$OUT.jsonl"
 	@echo "make summary        pass counts and failure kinds for results/*.jsonl"
+	@echo "make vm-push        copy the agent to the TPU VM and build its container there"
+	@echo "make vm-run         the agent in the terminal, on the TPU VM against vLLM at 127.0.0.1:8000"
+	@echo "make vm-web         ADK web UI on the TPU VM, tunnelled to http://localhost:$(WEB_PORT)"
+	@echo "make vm-eval        the eval on the TPU VM, into results/e2b-on-tpu.jsonl"
 	@echo "make down           delete the queued resource"
 	@echo "make lint | test"
 
@@ -66,6 +70,29 @@ eval:
 
 summary:
 	python3 eval/summary.py
+
+# The agent on the TPU VM itself: same code, model at 127.0.0.1:8000 instead of across the internet.
+SSH = gcloud compute tpus tpu-vm ssh $(NODE) $(GC)
+VM_ENV = -e GEMMA_MODEL=$(MODEL_NAME) -e GEMMA_API=http://127.0.0.1:8000/v1
+VM_DOCKER = sudo docker run --rm --net=host $(VM_ENV) -v $$HOME/adk:/app adk-agent
+
+vm-push:
+	$(SSH) --command='rm -rf ~/adk && mkdir -p ~/adk/results'
+	gcloud compute tpus tpu-vm scp --recurse agents eval adk_cli.py Dockerfile.agent $(NODE): $(GC) --scp-flag=-q
+	$(SSH) --command='mv agents eval adk_cli.py Dockerfile.agent ~/adk/ && sudo docker build -q -t adk-agent -f ~/adk/Dockerfile.agent ~/adk \
+	  && sudo docker run --rm adk-agent sh -c "python --version; pip show google-adk litellm | grep -E \"^(Name|Version)\"" \
+	  && lscpu | grep "Model name" && curl -s 127.0.0.1:8000/version' | tee results/host-vm.txt
+
+vm-run:
+	$(SSH) -- -t '$(VM_DOCKER:--rm=--rm -it) python adk_cli.py run agents/hello_gemma'
+
+vm-web:
+	$(SSH) -- -L $(WEB_PORT):127.0.0.1:$(WEB_PORT) '$(VM_DOCKER) python adk_cli.py web --host 127.0.0.1 --port $(WEB_PORT) agents'
+
+vm-eval:
+	mkdir -p logs
+	$(SSH) --command='$(VM_DOCKER) python eval/run_eval.py results/e2b-on-tpu.jsonl 20' | tee logs/eval-e2b-on-tpu.out
+	gcloud compute tpus tpu-vm scp $(NODE):adk/results/e2b-on-tpu.jsonl results/ $(GC)
 
 down:
 	gcloud alpha compute tpus queued-resources delete $(RESOURCE_ID) $(GC) --force --quiet

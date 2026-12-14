@@ -39,6 +39,17 @@ make chat             # or the plain vLLM chat page on http://localhost:8765
 make down             # delete the queued resource
 ```
 
+The same agent on the TPU VM itself, against vLLM at `127.0.0.1:8000` (a Python 3.13 container: the TPU image's Python 3.10 is below ADK's 3.11):
+
+```bash
+make vm-push          # copy the agent to the VM and build its container there
+make vm-run           # CLI on the VM
+make vm-web           # web UI on the VM, tunnelled to http://localhost:8766
+make vm-eval          # the eval on the VM, into results/e2b-on-tpu.jsonl
+```
+
+2026-12-14, same vLLM: on the VM 200/200 at a median 1.27 s per case, from this laptop 199/200 at 1.43 s (`docs/evidence/compare-2.txt`).
+
 `make endpoint` prints the vLLM URL. The Makefile looks up the TPU node's external IP each time, so nothing is hardcoded.
 
 ```

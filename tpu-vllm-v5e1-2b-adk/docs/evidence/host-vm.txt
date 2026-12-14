@@ -6,3 +6,4 @@ Name: litellm
 Version: 1.113.4
 Model name:                         AMD EPYC 7B13
 {"version":"0.35.0rc1.dev639+gb54e0cc44"}
+# nproc on the VM, from vm-cli-run.txt (second line): 24 vCPUs

@@ -1,3 +1,4 @@
 # median of the 10 GET /v1/models round trips in host.txt, computed by statistics.median
 median round trip: 0.157 s
 # arithmetic: two model calls per tool question x median round trip = 0.314 s, quoted as 0.3 s
+# superseded 2026-12-14: 0.157 s is a new-connection round trip (two trips); see round-trip-2.txt, 0.081 s on an open connection

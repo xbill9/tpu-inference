@@ -22,13 +22,13 @@ https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk
 
 **Every time difference came from the tool.** All 20 runs of the difference question stated 17 hours, the right answer.
 
-**A question takes 1.42 s at the median.** One request from the laptop to the TPU took 0.157 s there and back, and a question that uses a tool makes at least two model calls, so about 0.3 s of a tool question is the trip to the TPU (two times 0.157 s, arithmetic). How the rest splits between decode and sampling was not measured.
+**A question takes 1.42 s at the median, and 0.16 s of it is the trip to the TPU.** A second run the next night, against the same vLLM, timed the same agent on the laptop and on the TPU VM itself: 1.43 s against 1.27 s. A request from the laptop takes 0.081 s there and back on an open connection, and a one-turn tool question makes two model calls.
 
 **What to do with it.**
 
 - 🟢 Keep the agent where you develop and put only the model on the TPU. Nothing but Python packages is installed on the laptop.
 - 🟢 Send the model's sampling settings with each request. vLLM on this rig ignores the checkpoint's defaults.
-- ⚠️ Every model call pays the round trip to the TPU, and a tool question pays it at least twice.
+- ⚠️ Every model call pays the round trip to the TPU: 0.081 s here, twice for a one-turn tool question.
 - ⚠️ Flex-start capacity ends at its run limit. Allow 20 minutes from the request to a serving model.
 
 ---
@@ -196,13 +196,23 @@ google-adk 2.16 also caps opentelemetry at 1.45 and websockets below 16. pip wil
 
 #### Compare and Contrast
 
-PENDING: the agent on the laptop against the same agent on the TPU VM, from the second article's runs.
+The same agent code, the same eval and the same sampling, against the same vLLM on the same TPU, run one after the other on 2026-12-14. The second placement runs ADK in a container on the TPU VM's host CPU and calls vLLM at `127.0.0.1:8000`:
+
+| Where the agent runs | Passed | Median s per case | Round trip to vLLM |
+| :--- | ---: | ---: | ---: |
+| Laptop CPU, over the internet | 199/200 | 1.43 | 0.081 s |
+| 🥇 TPU VM host CPU, container | 200/200 | 1.27 | 0.0006 s |
+
+- **Laptop.** 🟢 Edit and rerun with no copy step. 🟢 The agent outlives the TPU and can point at another one. ⚠️ Every model call pays the round trip: 0.15 to 0.18 s per one-turn question, 0.32 s for the two-turn one.
+- **TPU VM.** 🟢 0.16 s less per question. 🟢 The agent can serve users who are not on the laptop. ⚠️ The TPU image's Python 3.10.12 is older than the 3.11 that ADK requires, so the agent runs in a container. ⚠️ Gone when the TPU is.
+
+199 against 200 is no difference at this sample size (Fisher's exact test, p = 1.00).
 
 ---
 
 #### So, Which One?
 
-PENDING: written from the same runs.
+For development, the laptop: the code is where you edit it, and 0.16 s a question does not matter at the keyboard. For an agent that other people or programs call, move it onto the TPU VM next to the model.
 
 ---
 
@@ -213,10 +223,10 @@ The goal of this article was to run the ADK 2.x hello world agent on a laptop CP
 - 🟢 199 of 200 sessions right.
 - 🟢 Every stated time difference was right, from the tool.
 - ⚠️ One empty reply after a correct tool call survived both retries.
-- ⚠️ 1.42 s per question at the median, with every model call crossing the internet to the TPU.
+- ⚠️ 1.42 s per question at the median; 0.16 s of a one-turn question is the trip to the TPU.
 - 🟢 The CLI and the ADK web UI both work against the TPU with no change but the endpoint.
 
-Scope: one laptop (i7-1360P) and one Cloud TPU v5e-1 in us-west4-a, vLLM `0.35.0rc1.dev639+gb54e0cc44`, ADK 2.16.1, LiteLLM 1.113.4, Python 3.14.7, on 2026-12-13. Gemma 4 E2B bf16 (`google/gemma-4-E2B-it`), one request at a time, thinking off, temperature 1.0, top-k 64, top-p 0.95. Ten cases, 20 sampled sessions each; the 20 sessions of a case share its question, so the 200 are not fully independent. Weather is never live in this agent, by design.
+Scope: one laptop (i7-1360P) and one Cloud TPU v5e-1 in us-west4-a, vLLM `0.35.0rc1.dev639+gb54e0cc44`, ADK 2.16.1, LiteLLM 1.113.4, Python 3.14.7, on 2026-12-13. Gemma 4 E2B bf16 (`google/gemma-4-E2B-it`), one request at a time, thinking off, temperature 1.0, top-k 64, top-p 0.95. Ten cases, 20 sampled sessions each; the 20 sessions of a case share its question, so the 200 are not fully independent. The comparison runs used the same laptop, the same versions and the same vLLM on 2026-12-14; the VM run used Python 3.13.18 in a container on an AMD EPYC 7B13 host. Weather is never live in this agent, by design.
 
 The strategy for running the ADK hello world from a laptop CPU against Gemma 4 on a Cloud TPU was validated with an incremental step by step approach.
 

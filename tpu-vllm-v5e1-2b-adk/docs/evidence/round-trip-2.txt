@@ -5,3 +5,4 @@ VM median round trip: 0.0006 s
 # laptop -> TPU, one kept-alive connection, GET /v1/models x20
 laptop median round trip, connection open: 0.081 s
 # ping -c 5 laptop -> TPU: rtt min/avg/max/mdev = 76.722/80.927/88.594/4.220 ms
+arithmetic: 2 x 0.081 = 0.162 s

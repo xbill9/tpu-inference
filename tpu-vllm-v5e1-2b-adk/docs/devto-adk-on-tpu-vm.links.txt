@@ -3,3 +3,4 @@ medium = SKIP
 substack = SKIP
 linkedin-article = https://www.linkedin.com/pulse/adk-hello-world-cloud-tpu-vm-next-gemma-4-william-mclean-78u2c/
 repo = https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk
+linkedin = https://www.linkedin.com/feed/update/urn:li:share:7539749145641938945/

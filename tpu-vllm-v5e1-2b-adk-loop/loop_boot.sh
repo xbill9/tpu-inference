@@ -16,7 +16,7 @@ for i in $(seq 1 5); do
   sleep 10
 done
 top=$(tar tzf /tmp/loop.tgz | head -1 | cut -d/ -f1)
-tar xzf /tmp/loop.tgz -C "$LOOP_DIR" --strip-components=2 "$top/$LOOP_RIG"
+tar xzf /tmp/loop.tgz -C "$LOOP_DIR" --strip-components=2 --exclude="$top/$LOOP_RIG/results" "$top/$LOOP_RIG"
 rm -f /tmp/loop.tgz
 cd "$LOOP_DIR"
 sed -n '/^a2a-sdk/,/^uvicorn/p' requirements.txt > requirements-agent.txt

@@ -1,0 +1,12 @@
+2026-12-18T19:14:13Z
+Python 3.14.7
+Name: google-adk
+Version: 2.17.1
+Name: a2a-sdk
+Version: 1.4.1
+Name: litellm
+Version: 1.114.1
+Name: google-genai
+Version: 3.12.0
+Model name:                              13th Gen Intel(R) Core(TM) i7-1360P
+{"version":"0.35.0rc1.dev639+gb54e0cc44"}

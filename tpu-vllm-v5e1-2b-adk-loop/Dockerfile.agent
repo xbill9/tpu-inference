@@ -1,0 +1,8 @@
+# The four agents and the web app on the TPU VM, beside vLLM. --net=host puts vLLM at
+# 127.0.0.1:8000. The code is mounted at /app at run time, so a change needs no rebuild.
+# The TPU image's Python is 3.10, below google-adk's 3.11, hence the container.
+FROM python:3.13-slim
+RUN apt-get update && apt-get install -y --no-install-recommends curl psmisc && rm -rf /var/lib/apt/lists/*
+COPY requirements-agent.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements-agent.txt
+WORKDIR /app

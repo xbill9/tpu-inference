@@ -1,0 +1,13 @@
+The ADK Hello World on a Cloud TPU VM, Next to Gemma 4
+
+The ADK 2.x hello world agent runs on the host CPU of a Cloud TPU v5e-1 and calls Gemma 4 E2B on vLLM at 127.0.0.1. Scored by code over 200 sessions, it answers right 200 times in 200, at 1.27 seconds per question.
+
+What is in it:
+
+- 🟢 200 of 200 sessions right.
+- 🟢 Every stated time difference was right, from the tool.
+- 🟢 1.27 s per question at the median, 0.16 s less than the same agent on a laptop.
+- 🟢 The CLI and the ADK web UI both run on the VM; the web UI reaches the laptop through an SSH tunnel.
+
+dev.to (Google Developer Experts): https://dev.to/gde/the-adk-hello-world-on-a-cloud-tpu-vm-next-to-gemma-4-5b9b
+GitHub: https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk

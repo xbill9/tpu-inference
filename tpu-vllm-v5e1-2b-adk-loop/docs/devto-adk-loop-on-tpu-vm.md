@@ -3,6 +3,7 @@ title: "A Four-Agent ADK Loop on One Cloud TPU VM, With Gemma 4 and a Public Web
 published: false
 description: "Four ADK agents, a web app and Gemma 4 E2B on vLLM all run on one Cloud TPU v5e-1 VM. One command starts them. Six course topics produced six courses, at a median of 52.4 seconds each."
 tags: gemma, adk, tpu, vllm
+cover_image: https://raw.githubusercontent.com/xbill9/tpu-inference/main/tpu-vllm-v5e1-2b-adk-loop/docs/devto-loop-cover.ae4a94ba.jpg
 ---
 
 A Cloud TPU VM can hold a whole multi-agent application: the model on the TPU, and the agents and web app on the host CPU beside it. This one runs four ADK agents that talk over A2A: a researcher, a judge, a content builder and an orchestrator. Give the web app a topic and it returns a short course. Every model call goes to Gemma 4 E2B on vLLM at `127.0.0.1:8000`, on the same machine.

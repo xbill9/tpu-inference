@@ -1,0 +1,5 @@
+env: none
+Browser session of 2026-12-18 (transcribed from the screenshots): http://localhost:8091 over `make tunnel`,
+TPU VM started by `make up`, versions in host-vm.txt. Topic typed: how bees make honey.
+Stages shown: Researching, Fact-Checking, Writing. Result page /course.html, contents list:
+Course Overview; Module 1 to Module 8 (8 modules); Suggested Course Activities.

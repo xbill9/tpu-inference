@@ -1,0 +1,9 @@
+2026-12-18T18:59:46Z
+sha256:88ce40bc11a70607826567c4e7f91bc997fc3d2575ec60730f65a1dac8e7fb78
+Python 3.13.18
+google-adk 2.17.1
+a2a-sdk 1.4.1
+litellm 1.114.1
+google-genai 3.12.0
+Model name:                              AMD EPYC 7B13
+{"version":"0.35.0rc1.dev639+gb54e0cc44"}

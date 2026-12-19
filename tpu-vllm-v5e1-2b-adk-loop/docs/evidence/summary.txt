@@ -1,0 +1,5 @@
+env: none  (recomputed from the .jsonl rows beside this file; versions are in host-*.txt)
+loop-on-tpu (TPU VM, started at boot): courses 6/6, median 52.4 s, range 48.6-57.8 s, rounds {1: 6}, last verdict {'pass': 6}, builder prompt median 1,518 tokens, sections 4-6
+loop-on-tpu-vmpush (TPU VM, copied over): courses 6/6, median 56.4 s, range 52.5-61.1 s, rounds {1: 6}, last verdict {'pass': 6}, builder prompt median 1,634 tokens, sections 4-7
+loop-laptop (laptop): courses 6/6, median 54.2 s, range 48.3-65.1 s, rounds {1: 6}, last verdict {'pass': 6}, builder prompt median 1,571 tokens, sections 4-5
+loop-laptop-failfirst (laptop, first verdict forced to fail): courses 6/6, median 89.9 s, range 79.8-97.9 s, rounds {2: 3, 3: 3}, last verdict {'pass': 5, 'fail': 1}, builder prompt median 3,134 tokens, sections 4-8

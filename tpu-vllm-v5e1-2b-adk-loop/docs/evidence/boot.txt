@@ -1,0 +1,45 @@
+# boot of 2026-12-19, captured 2026-12-19T13:56:33Z
+web app first answered on the external IP: 2026-12-19T13:56:33Z
+2026-12-19T13:36:26.026938536Z
+v5litepod-1
+v2-alpha-tpuv5-lite
+vllm-server
+host python: Python 3.10.12
+24
+Mem:              47          21           0           9          24          14
+adk-loop  adk-loop  Up 15 seconds
+vllm-gemma4  vllm/vllm-tpu:nightly  Up 16 minutes
+google-runtime-monitor  gcr.io/cloud-tpu-v2-images/multiarch/runtime_monitor:cloud_tpu.multiarch.runtime_monitor_20261211_RC00  Up 17 minutes
+monitoringagent  gcr.io/cloud-tpu-v2-images/monitoring_agent:cloud_tpu.monitoringagent.1vm_20261130_RC00  Up 17 minutes
+healthagent  gcr.io/cloud-tpu-v2-images/tpu_agents:cloud_tpu.healthagent_20261218_RC00  Up 18 minutes
+google-collectd  gcr.io/cloud-tpu-v2-images/otel_metrics_agent:cloud_tpu.otel_metrics_agent_20261203_RC00  Up 18 minutes
+google-fluentd  gcr.io/cloud-tpu-v2-images/otel_logs_agent:cloud_tpu.otel_logs_agent_20261203_RC00  Up 18 minutes
+vbarcontrolagent  gcr.io/cloud-tpu-v2-images/vbar_control_agent:cloud_tpu.vbarcontrolagent_20261213_RC00  Up 18 minutes
+tpu-runtime  gcr.io/cloud-tpu-v2-images/fake_tensorflow:latest  Up 18 minutes
+instance_agent  gcr.io/cloud-ssa/instance_agent_multiarch:stable  Up 19 minutes
+vllm-gemma4 started 2026-12-19T13:40:06.299325861Z
+adk-loop started 2026-12-19T13:56:22.182911969Z
+INFO:     Application startup complete.
+LISTEN 0 2048 0.0.0.0:8080 0.0.0.0:* users:(("python3",pid=11075,fd=6)) 
+LISTEN 0 2048 0.0.0.0:8000 0.0.0.0:* users:(("vllm",pid=3994,fd=12)) 
+LISTEN 0 2048 127.0.0.1:8004 0.0.0.0:* users:(("python3",pid=11063,fd=6)) 
+LISTEN 0 2048 127.0.0.1:8003 0.0.0.0:* users:(("python3",pid=10897,fd=6)) 
+LISTEN 0 2048 127.0.0.1:8002 0.0.0.0:* users:(("python3",pid=10896,fd=6)) 
+LISTEN 0 2048 127.0.0.1:8001 0.0.0.0:* users:(("python3",pid=10895,fd=6)) 
++ echo 'ADK loop web app up on :8080'
+2026-12-19T13:56:22Z
+source xbill9/tpu-inference@main
+Python 3.13.18
+google-adk 2.17.1
+a2a-sdk 1.4.1
+litellm 1.114.2
+google-genai 3.12.0
+Model name:                              AMD EPYC 7B13
+{"version":"0.35.0rc1.dev639+gb54e0cc44"}
+
+# queued resource createTime 2026-12-19T13:35:41Z; make wait printed (EST, UTC-5):
+08:55:25 vLLM up: http://136.85.156.192:8000/v1
+08:56:40 web app up: http://136.85.156.192:8080/
+request to web app: 20 minutes 52 seconds
+request to TPU VM: 0 minutes 45 seconds
+vLLM answering to web app: 1 minutes 8 seconds

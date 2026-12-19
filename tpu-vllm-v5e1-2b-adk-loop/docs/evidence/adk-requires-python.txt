@@ -1,0 +1,2 @@
+Requires-Python: >=3.11
+env: none  (google-adk 2.17.1 wheel METADATA)

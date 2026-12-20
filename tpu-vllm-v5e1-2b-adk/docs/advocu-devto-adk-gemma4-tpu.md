@@ -29,4 +29,4 @@ https://dev.to/gde/the-adk-hello-world-on-a-laptop-cpu-with-gemma-4-on-a-cloud-t
 advocu-devto-adk-gemma4-tpu-cover.webp (1376x578 WebP, 15 KB, from devto-cover.8fc08050.jpg)
 
 ---
-Save as draft rather than submitting, and read it back before you do.
+Submitted 2026-12-20 through the form, with the cover. Activities 433 -> 434.

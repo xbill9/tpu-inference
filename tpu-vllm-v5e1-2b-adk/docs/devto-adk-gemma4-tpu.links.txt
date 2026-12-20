@@ -1,5 +1,6 @@
 devto-gde = https://dev.to/gde/the-adk-hello-world-on-a-laptop-cpu-with-gemma-4-on-a-cloud-tpu-2ijk
 medium = https://xbill999.medium.com/the-adk-hello-world-on-a-laptop-cpu-with-gemma-4-on-a-cloud-tpu-fed869e20a7c
 substack = https://xbill9.substack.com/p/the-adk-hello-world-on-a-laptop-cpu
-linkedin-article = PENDING
+linkedin-article = https://www.linkedin.com/pulse/adk-hello-world-laptop-cpu-gemma-4-cloud-tpu-william-mclean-bka5c/
 repo = https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk
+linkedin = https://www.linkedin.com/feed/update/urn:li:activity:7540407438055837696/

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The ADK Hello World on a Laptop CPU, With Gemma 4 on a Cloud TPU</title>
+  <meta name="description" content="The ADK 2.x hello world agent runs on a laptop CPU and sends every model call to Gemma 4 E2B on vLLM on one Cloud TPU v5e chip. Scored by code over 200 sessions, it answers right 199 times in 200, at 1.42 seconds per question." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>The ADK 2.x hello world agent can keep its whole agent loop on a
+laptop and borrow a Cloud TPU for the model. ADK, LiteLLM, the tools and
+the web UI run on the laptop CPU. Gemma 4 E2B runs in vLLM on one Cloud
+TPU v5e chip, and every model call crosses the internet to it. Scored by
+code over 200 sessions, the agent answers right 199 times in 200, at
+1.42 seconds per question at the median.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/tpu-inference/main/tpu-vllm-v5e1-2b-adk/docs/medium/img/devto-cover.8fc08050.jpg" alt="The ADK Hello World on a Laptop CPU, With Gemma 4 on a Cloud TPU" /></figure>
+<p>The agent is the weather and time agent from the ADK quickstart, with
+two additions: a retry for empty turns and a tool that computes the
+hours between two cities. The TPU is a flex-start v5e-1 in us-west4-a,
+created and deleted by <code>make</code>.</p>
+<p>This article provides a step by step guide to running the ADK 2.x
+hello world on a local CPU against Gemma 4 E2B served by vLLM on a Cloud
+TPU v5e-1, then scoring it with a 10-case eval over 200 ADK
+sessions.</p>
+<p><a
+href="https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk">https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>The agent answers right 199 times in 200.</strong> The one
+failure is an empty reply: a correct
+<code>get_current_time("Tokyo")</code> call, then a final turn with no
+text that stayed empty after both retries.</p>
+<p><strong>Every time difference came from the tool.</strong> All 20
+runs of the difference question stated 17 hours, the right answer.</p>
+<p><strong>A question takes 1.42 s at the median, and 0.16 s of it is
+the trip to the TPU.</strong> A second run the next night, against the
+same vLLM, timed the same agent on the laptop and on the TPU VM itself:
+1.43 s against 1.27 s. A request from the laptop takes 0.081 s there and
+back on an open connection, and a one-turn tool question makes two model
+calls.</p>
+<p><strong>What to do with it.</strong></p>
+<ul>
+<li>🟢 Keep the agent where you develop and put only the model on the
+TPU. Nothing but Python packages is installed on the laptop.</li>
+<li>🟢 Send the model's sampling settings with each request. vLLM on
+this rig ignores the checkpoint's defaults.</li>
+<li>⚠️ Every model call pays the round trip to the TPU: 0.081 s here,
+twice for a one-turn tool question.</li>
+<li>⚠️ Flex-start capacity ends at its run limit. Allow 20 minutes from
+the request to a serving model.</li>
+</ul>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>A Google Cloud project with Cloud TPU v5e quota in us-west4-a and
+the <code>gcloud</code> CLI</li>
+<li>A Hugging Face token in Secret Manager as <code>hf-token</code>,
+readable by the TPU VM's service account</li>
+<li><code>python3</code> with <code>google-adk</code> 2.16 or later and
+<code>litellm</code> 1.113.3 or later</li>
+<li>A clone of <a
+href="https://github.com/xbill9/tpu-inference">xbill9/tpu-inference</a>,
+directory <code>tpu-vllm-v5e1-2b-adk</code></li>
+</ul>
+<hr />
+<h4 id="step-1--the-two-machines">Step 1 — The Two Machines</h4>
+<p>The agent runs on a laptop with an i7-1360P and no model on it. The
+model runs on one Cloud TPU v5e chip (<code>v5litepod-1</code>) in
+us-west4-a. Versions recorded at run time:</p>
+<pre class="plaintext"><code>$ cat results/host.txt
+Model name:                              13th Gen Intel(R) Core(TM) i7-1360P
+Python 3.14.7
+Name: google-adk
+Version: 2.16.1
+Name: litellm
+Version: 1.113.4
+vLLM {&quot;version&quot;:&quot;0.35.0rc1.dev639+gb54e0cc44&quot;}</code></pre>
+<hr />
+<h4 id="step-2--the-tpu">Step 2 — The TPU</h4>
+<p><code>make up</code> creates a flex-start queued resource with a
+2-hour limit. Its startup script pulls
+<code>vllm/vllm-tpu:nightly</code>, reads the Hugging Face token from
+Secret Manager and starts vLLM with tool calling on:</p>
+<pre class="bash"><code>vllm serve google/gemma-4-E2B-it --max-model-len 16384 --tensor-parallel-size 1 \
+  --enable-auto-tool-choice --tool-call-parser gemma4 --reasoning-parser gemma4 \
+  --generation-config vllm</code></pre>
+<p><code>make wait</code> polls until <code>/v1/models</code> answers.
+From the request to a serving model took 19 minutes 43 seconds,
+flex-start's wait for capacity included:</p>
+<pre class="plaintext"><code># Queued resource createTime 2026-12-13T18:16:11Z = 13:16:11 EST
+13:35:54 vLLM up: http://34.186.26.36:8000/v1</code></pre>
+<p><code>make endpoint</code> prints the URL. The Makefile reads the TPU
+node's external IP from <code>gcloud</code> each time, so no address is
+written down anywhere.</p>
+<hr />
+<h4 id="step-3--pointing-adk-at-the-tpu">Step 3 — Pointing ADK at the
+TPU</h4>
+<p>LiteLLM's <code>openai/</code> prefix sends ADK's model calls to
+vLLM's OpenAI-compatible API. The model name and the address come from
+the environment:</p>
+<pre class="python"><code>root_agent = Agent(
+    name=&quot;weather_time_agent&quot;,
+    model=RetryEmptyLiteLlm(
+        model=&quot;openai/&quot; + os.environ.get(&quot;GEMMA_MODEL&quot;, &quot;google/gemma-4-E2B-it&quot;),
+        api_base=os.environ.get(&quot;GEMMA_API&quot;, &quot;http://127.0.0.1:8000/v1&quot;),
+        api_key=&quot;local&quot;,  # vLLM here checks no key; LiteLLM needs one set
+        **sampling(),
+    ),
+    ...
+    tools=TOOLS,
+)</code></pre>
+<p><code>make run</code> and <code>make web</code> set
+<code>GEMMA_API</code> to the TPU's address and <code>GEMMA_MODEL</code>
+to <code>MODEL_NAME</code> from <code>tpu.env</code>.</p>
+<hr />
+<h4 id="step-4--sampling-travels-with-the-request">Step 4 — Sampling
+Travels With the Request</h4>
+<p>vLLM starts with <code>--generation-config vllm</code>, so it ignores
+the sampling defaults in Gemma 4's <code>generation_config.json</code>.
+The agent sends them with every request instead:</p>
+<pre class="python"><code>def sampling() -&gt; dict[str, Any]:
+    &quot;&quot;&quot;Gemma 4&#39;s generation_config by default; each value overridable, GEMMA_TOP_K=0 drops top-k.&quot;&quot;&quot;
+    kw = {
+        &quot;temperature&quot;: float(os.environ.get(&quot;GEMMA_TEMPERATURE&quot;, &quot;1.0&quot;)),
+        &quot;top_p&quot;: float(os.environ.get(&quot;GEMMA_TOP_P&quot;, &quot;0.95&quot;)),
+    }
+    top_k = int(os.environ.get(&quot;GEMMA_TOP_K&quot;, &quot;64&quot;))
+    if top_k &gt; 0:
+        kw[&quot;extra_body&quot;] = {&quot;top_k&quot;: top_k}
+    return kw</code></pre>
+<p>Temperature 1.0, top-k 64 and top-p 0.95 are the values in the
+checkpoint's <code>generation_config.json</code>.</p>
+<hr />
+<h4 id="step-5--the-agent-in-the-adk-cli">Step 5 — The Agent in the ADK
+CLI</h4>
+<p>With vLLM up on the TPU:</p>
+<pre class="plaintext"><code>$ printf &#39;What time is it in Tokyo?\nAnd the weather in Paris?\nHow many hours ahead of Los Angeles is Tokyo?\nexit\n&#39; | make -s run
+[weather_time_agent]: The current time in Tokyo is 2026-12-14 03:36:09 JST+0900.
+[weather_time_agent]: I am sorry, but live weather information for Paris is not available because this demo has no weather data provider configured.
+[weather_time_agent]: Tokyo is 17 hours ahead of Los Angeles.</code></pre>
+<p>The laptop's clock read 13:36 EST, so the time and the difference are
+both right.</p>
+<hr />
+<h4 id="step-6--the-agent-in-the-adk-web-ui">Step 6 — The Agent in the
+ADK Web UI</h4>
+<p><code>make web</code> serves ADK's developer UI on
+<code>localhost:8766</code>; <code>WEB_PORT</code> moves it. One
+question typed into it in Chrome, with the events the page listed:</p>
+<pre class="plaintext"><code>#1 What time is it in Seoul, and how many hours ahead of London is it?
+#2 get_current_time(&quot;Seoul&quot;)  get_time_difference
+#4 The current time in Seoul is 03:37:20 on 2026-12-14 (KST+0900). Seoul is 9 hours ahead of London.</code></pre>
+<p>Both tools were called in one turn, and 9 hours is right for
+December.</p>
+<hr />
+<h4 id="step-7--the-eval">Step 7 — The Eval</h4>
+<p><code>eval/run_eval.py</code> runs ten questions as ADK sessions
+through ADK's <code>Runner</code>, 20 times each. Every session is
+scored by code from the events ADK records: which tools were called and
+for which city, whether the reply repeats the time the tool returned,
+gives no weather, invents no time for an unknown city, and states the
+right hour difference.</p>
+<pre class="bash"><code>make eval        # 200 sessions into results/e2b-tpu.jsonl
+make summary     # pass counts and failure kinds
+== e2b-tpu: 199 of 200 passed, median 1.42 s per case
+   city 19/20  alias 20/20  iana 20/20  weather 20/20  both 20/20  no-tool 20/20  unknown 20/20  follow-up 20/20  two-cities 20/20  difference 20/20
+   failures: empty reply after tool calls 1
+   hour differences stated: {&#39;17&#39;: 20} (expected 17)
+   weather answered without calling the tool: 0, of which no weather given: 0</code></pre>
+<p>The failure, from <code>results/e2b-tpu.jsonl</code>:</p>
+<pre class="plaintext"><code>&quot;case&quot;: &quot;city&quot;, &quot;checks&quot;: {&quot;calls&quot;: true, &quot;reply&quot;: false, &quot;time&quot;: false},
+&quot;calls&quot;: [[&quot;get_current_time&quot;, &quot;Asia/Tokyo&quot;, {&quot;city&quot;: &quot;Tokyo&quot;}]], &quot;final&quot;: [&quot;&quot;]</code></pre>
+<hr />
+<h4 id="mag_right-tip-patch-adk-for-opentelemetry-146">🔎 Tip: Patch ADK
+for opentelemetry 1.46</h4>
+<p>google-adk 2.16 predates two opentelemetry 1.46 changes.
+<code>get_logger</code>'s keywords were renamed, which breaks the
+import, and the SDK now calls <code>shutdown(timeout_millis=...)</code>
+on exporters, which ADK's web UI log exporter does not take.
+<code>adk web</code> then ends in a <code>TypeError</code> traceback.
+The agent package patches both before ADK loads:</p>
+<pre class="python"><code>def _patch_web_ui_exporter():
+    from google.adk.telemetry._web_ui import WebUiLogExporter
+    shutdown = WebUiLogExporter.shutdown
+    if shutdown.__code__.co_argcount == 1 and not shutdown.__code__.co_flags &amp; 0x08:
+        WebUiLogExporter.shutdown = functools.wraps(shutdown)(lambda self, *a, **kw: shutdown(self))</code></pre>
+<p>google-adk 2.16 also caps opentelemetry at 1.45 and websockets below
+16. pip will offer to downgrade both; keep the newer versions and the
+patch.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p>The same agent code, the same eval and the same sampling, against the
+same vLLM on the same TPU, run one after the other on 2026-12-14. The
+second placement runs ADK in a container on the TPU VM's host CPU and
+calls vLLM at <code>127.0.0.1:8000</code>:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/tpu-inference/main/tpu-vllm-v5e1-2b-adk/docs/medium/img/devto-adk-gemma4-tpu-table-1.png"
+alt="Table: Where the agent runs, Passed, Median s per case, Round trip to vLLM" /></p>
+<ul>
+<li><strong>Laptop.</strong> 🟢 Edit and rerun with no copy step. 🟢 The
+agent outlives the TPU and can point at another one. ⚠️ Every model call
+pays the round trip: 0.15 to 0.18 s per one-turn question, 0.32 s for
+the two-turn one.</li>
+<li><strong>TPU VM.</strong> 🟢 0.16 s less per question. 🟢 The agent
+can serve users who are not on the laptop. ⚠️ The TPU image's Python
+3.10.12 is older than the 3.11 that ADK requires, so the agent runs in a
+container. ⚠️ Gone when the TPU is.</li>
+</ul>
+<p>199 against 200 is no difference at this sample size (Fisher's exact
+test, p = 1.00).</p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>For development, the laptop: the code is where you edit it, and 0.16
+s a question does not matter at the keyboard. For an agent that other
+people or programs call, move it onto the TPU VM next to the model.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to run the ADK 2.x hello world agent on
+a laptop CPU with Gemma 4 E2B served from a Cloud TPU, and measure how
+often it answers right. The key to the solution was vLLM's
+OpenAI-compatible server on a flex-start TPU v5e-1, reached by ADK's
+LiteLLM model with Gemma 4's sampling sent in every request. The results
+were:</p>
+<ul>
+<li>🟢 199 of 200 sessions right.</li>
+<li>🟢 Every stated time difference was right, from the tool.</li>
+<li>⚠️ One empty reply after a correct tool call survived both
+retries.</li>
+<li>⚠️ 1.42 s per question at the median; 0.16 s of a one-turn question
+is the trip to the TPU.</li>
+<li>🟢 The CLI and the ADK web UI both work against the TPU with no
+change but the endpoint.</li>
+</ul>
+<p>Scope: one laptop (i7-1360P) and one Cloud TPU v5e-1 in us-west4-a,
+vLLM <code>0.35.0rc1.dev639+gb54e0cc44</code>, ADK 2.16.1, LiteLLM
+1.113.4, Python 3.14.7, on 2026-12-13. Gemma 4 E2B bf16
+(<code>google/gemma-4-E2B-it</code>), one request at a time, thinking
+off, temperature 1.0, top-k 64, top-p 0.95. Ten cases, 20 sampled
+sessions each; the 20 sessions of a case share its question, so the 200
+are not fully independent. The comparison runs used the same laptop, the
+same versions and the same vLLM on 2026-12-14; the VM run used Python
+3.13.18 in a container on an AMD EPYC 7B13 host. Weather is never live
+in this agent, by design.</p>
+<p>The strategy for running the ADK hello world from a laptop CPU
+against Gemma 4 on a Cloud TPU was validated with an incremental step by
+step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk">tpu-vllm-v5e1-2b-adk
+on GitHub</a></li>
+<li><a href="https://github.com/xbill9/adk-hello-world">ADK 2.x hello
+world</a></li>
+<li><a href="https://google.github.io/adk-docs/">Agent Development
+Kit</a></li>
+<li><a href="https://github.com/vllm-project/tpu-inference">vLLM
+TPU</a></li>
+<li><a
+href="https://docs.cloud.google.com/tpu/docs/queued-resources">Cloud TPU
+queued resources</a></li>
+<li><a href="https://huggingface.co/google/gemma-4-E2B-it">Gemma 4 E2B
+on Hugging Face</a></li>
+<li><a href="https://github.com/BerriAI/litellm">LiteLLM</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>

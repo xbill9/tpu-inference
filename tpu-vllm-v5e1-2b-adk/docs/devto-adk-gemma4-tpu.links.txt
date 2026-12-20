@@ -1,0 +1,5 @@
+devto-gde = https://dev.to/gde/the-adk-hello-world-on-a-laptop-cpu-with-gemma-4-on-a-cloud-tpu-2ijk
+medium = PENDING
+substack = PENDING
+linkedin-article = PENDING
+repo = https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk

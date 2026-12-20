@@ -1,0 +1,15 @@
+The ADK Hello World on a Laptop CPU, With Gemma 4 on a Cloud TPU
+
+The ADK 2.x hello world agent runs on a laptop CPU and sends every model call to Gemma 4 E2B on vLLM on one Cloud TPU v5e chip. Scored by code over 200 sessions, it answers right 199 times in 200, at 1.42 seconds per question.
+
+What is in it:
+
+- 🟢 199 of 200 sessions right.
+- 🟢 Every stated time difference was right, from the tool.
+- ⚠️ One empty reply after a correct tool call survived both retries.
+- ⚠️ 1.42 s per question at the median; 0.16 s of a one-turn question is the trip to the TPU.
+
+dev.to (Google Developer Experts): https://dev.to/gde/the-adk-hello-world-on-a-laptop-cpu-with-gemma-4-on-a-cloud-tpu-2ijk
+Medium: https://xbill999.medium.com/the-adk-hello-world-on-a-laptop-cpu-with-gemma-4-on-a-cloud-tpu-fed869e20a7c
+Substack: https://xbill9.substack.com/p/the-adk-hello-world-on-a-laptop-cpu
+GitHub: https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk

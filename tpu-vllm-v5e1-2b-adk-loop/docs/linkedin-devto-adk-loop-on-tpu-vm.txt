@@ -1,0 +1,15 @@
+A Four-Agent ADK Loop on One Cloud TPU VM, With Gemma 4 and a Public Web Port
+
+Four ADK agents, a web app and Gemma 4 E2B on vLLM all run on one Cloud TPU v5e-1 VM. One command starts them. Six course topics produced six courses, at a median of 52.4 seconds each.
+
+What is in it:
+
+- 🟢 Six of six topics produced a course, at a median of 52.4 s.
+- 🟢 Every judge verdict was valid JSON.
+- 🟢 The web app answers on the VM's public port 8080, with no manual step after make up.
+- 🟢 With a forced first fail, the loop repeated and still produced six of six courses.
+
+dev.to (Google Developer Experts): https://dev.to/gde/a-four-agent-adk-loop-on-one-cloud-tpu-vm-with-gemma-4-and-a-public-web-port-4176
+Medium: https://xbill999.medium.com/a-four-agent-adk-loop-on-one-cloud-tpu-vm-with-gemma-4-and-a-public-web-port-ffbb7cdb920e
+Substack: https://xbill9.substack.com/p/a-four-agent-adk-loop-on-one-cloud
+GitHub: https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk-loop

@@ -1,5 +1,8 @@
 devto-gde = https://dev.to/gde/a-four-agent-adk-loop-on-one-cloud-tpu-vm-with-gemma-4-and-a-public-web-port-4176
-medium = PENDING
-substack = PENDING
-linkedin-article = PENDING
+devto-aws = SKIP
+builder = SKIP
+medium = https://xbill999.medium.com/a-four-agent-adk-loop-on-one-cloud-tpu-vm-with-gemma-4-and-a-public-web-port-ffbb7cdb920e
+substack = https://xbill9.substack.com/p/a-four-agent-adk-loop-on-one-cloud
+linkedin-article = https://www.linkedin.com/pulse/four-agent-adk-loop-one-cloud-tpu-vm-gemma-4-public-web-mclean-l8a8c/
 repo = https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk-loop
+linkedin = https://www.linkedin.com/feed/update/urn:li:activity:7541888347116421120/

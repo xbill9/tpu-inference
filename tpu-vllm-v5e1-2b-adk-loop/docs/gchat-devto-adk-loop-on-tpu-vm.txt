@@ -1,0 +1,13 @@
+A Cloud TPU VM can hold a whole multi-agent application: the model on the TPU, and the agents and web app on the host CPU beside it. This one runs four ADK agents that talk over A2A: a researcher, a judge, a content builder and an orchestrator. Give the web app a topic and it returns a short course. Every model call goes to Gemma 4 E2B on vLLM at 127.0.0.1:8000, on the same machine.
+
+One make up starts all of it, and the web app answers on the VM's public port 8080. Six topics produced six courses, at a median of 52.4 seconds each.
+
+This article provides a step by step guide to running an ADK researcher and judge loop on a Cloud TPU v5e-1 VM next to Gemma 4 E2B served by vLLM, then opening its web port for testing.
+
+Dev.to is here: https://dev.to/gde/a-four-agent-adk-loop-on-one-cloud-tpu-vm-with-gemma-4-and-a-public-web-port-4176
+
+Medium is here: https://xbill999.medium.com/a-four-agent-adk-loop-on-one-cloud-tpu-vm-with-gemma-4-and-a-public-web-port-ffbb7cdb920e
+
+Substack is here: https://xbill9.substack.com/p/a-four-agent-adk-loop-on-one-cloud
+
+My LinkedIn post is here: https://www.linkedin.com/feed/update/urn:li:activity:7541888347116421120/

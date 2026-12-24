@@ -1,0 +1,5 @@
+devto-gde = https://dev.to/gde/a-four-agent-adk-loop-on-one-cloud-tpu-vm-with-gemma-4-and-a-public-web-port-4176
+medium = PENDING
+substack = PENDING
+linkedin-article = PENDING
+repo = https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk-loop

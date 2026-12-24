@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>A Four-Agent ADK Loop on One Cloud TPU VM, With Gemma 4 and a Public Web Port</title>
+  <meta name="description" content="Four ADK agents, a web app and Gemma 4 E2B on vLLM all run on one Cloud TPU v5e-1 VM. One command starts them. Six course topics produced six courses, at a median of 52.4 seconds each." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>A Cloud TPU VM can hold a whole multi-agent application: the model on
+the TPU, and the agents and web app on the host CPU beside it. This one
+runs four ADK agents that talk over A2A: a researcher, a judge, a
+content builder and an orchestrator. Give the web app a topic and it
+returns a short course. Every model call goes to Gemma 4 E2B on vLLM at
+<code>127.0.0.1:8000</code>, on the same machine.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/tpu-inference/main/tpu-vllm-v5e1-2b-adk-loop/docs/medium/img/devto-loop-cover.ae4a94ba.jpg" alt="A Four-Agent ADK Loop on One Cloud TPU VM, With Gemma 4 and a Public Web Port" /></figure>
+<p>One <code>make up</code> starts all of it, and the web app answers on
+the VM's public port 8080. Six topics produced six courses, at a median
+of 52.4 seconds each.</p>
+<p>This article provides a step by step guide to running an ADK
+researcher and judge loop on a Cloud TPU v5e-1 VM next to Gemma 4 E2B
+served by vLLM, then opening its web port for testing.</p>
+<p><a
+href="https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk-loop">https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk-loop</a></p>
+<p>It follows <a
+href="https://dev.to/gde/the-adk-hello-world-on-a-cloud-tpu-vm-next-to-gemma-4-5b9b">The
+ADK Hello World on a Cloud TPU VM, Next to Gemma 4</a>, which runs a
+single agent on the same kind of machine.</p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>Six topics, six courses.</strong> For every topic the
+researcher searched Wikipedia, the judge passed the research in the
+first round, and the course came back with a title and 4 to 6
+sections.</p>
+<p><strong>A course takes 52.4 s at the median, from 48.6 to 57.8
+s.</strong> The same agents on a laptop, calling the same model over the
+internet, took 54.2 s (48.3 to 65.1 s), and a second set of six on a TPU
+VM took 56.4 s (52.5 to 61.1 s). The ranges overlap, so running the
+agents beside the model made no measurable difference to the speed of a
+course.</p>
+<p><strong>The judge's JSON holds up on a 2B-class model.</strong> The
+judge must answer with a <code>status</code> and a <code>feedback</code>
+field. ADK sends that schema to vLLM, and every verdict parsed.</p>
+<p><strong>The loop repeats when the judge says no.</strong> With the
+first verdict forced to <code>fail</code>, all six topics still produced
+a course, in two or three rounds and 89.9 s at the median.</p>
+<p><strong>What to do with it.</strong></p>
+<ul>
+<li>🟢 Put the whole application on the TPU VM when you want one thing
+to start, one address to test and one thing to delete.</li>
+<li>🟢 Run the agents in a container with <code>--net=host</code>. They
+get a current Python and reach vLLM at <code>127.0.0.1:8000</code>.</li>
+<li>⚠️ The public port has no login and no TLS. Use it for a test, and
+narrow the firewall rule to your own address if the test runs for
+long.</li>
+<li>⚠️ The application goes away with the TPU. Flex-start capacity ends
+at its run limit.</li>
+</ul>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>A Google Cloud project with Cloud TPU v5e quota in us-west4-a and
+the <code>gcloud</code> CLI</li>
+<li>A Hugging Face token in Secret Manager as <code>hf-token</code>,
+readable by the TPU VM's service account</li>
+<li>A clone of <a
+href="https://github.com/xbill9/tpu-inference">xbill9/tpu-inference</a>,
+directory <code>tpu-vllm-v5e1-2b-adk-loop</code></li>
+</ul>
+<p>The agents run on the VM. The laptop needs <code>gcloud</code>,
+<code>make</code> and the rig's Python packages
+(<code>make install</code>), which <code>make up</code> uses to write
+the startup script.</p>
+<hr />
+<h4 id="what-is-running-where">What Is Running Where?</h4>
+<p>Everything below is on one VM:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/tpu-inference/main/tpu-vllm-v5e1-2b-adk-loop/docs/medium/img/devto-adk-loop-on-tpu-vm-table-1.png"
+alt="Table: Process, Port, Open to the internet" /></p>
+<p>The agents listen on <code>127.0.0.1</code> only. The model calls
+stay on the machine; the researcher's Wikipedia search goes out to the
+internet.</p>
+<hr />
+<h4 id="step-1--the-loop">Step 1 — The Loop</h4>
+<p>The orchestrator is two ADK workflow agents, one inside the other.
+The inner one repeats research and judging up to three times, and the
+outer one then hands over to the content builder:</p>
+<pre class="python"><code>research_loop = LoopAgent(
+    name=&quot;research_loop&quot;,
+    description=&quot;Iteratively researches and judges until quality standards are met.&quot;,
+    sub_agents=[researcher, judge, escalation_checker],
+    max_iterations=3,
+)
+ 
+root_agent = SequentialAgent(
+    name=&quot;course_creation_pipeline&quot;,
+    description=&quot;A pipeline that researches a topic and then builds a course from it.&quot;,
+    sub_agents=[research_loop, content_builder],
+)</code></pre>
+<p><code>researcher</code>, <code>judge</code> and
+<code>content_builder</code> are <code>RemoteA2aAgent</code> objects,
+each pointing at the agent card of a separate process.
+<code>escalation_checker</code> reads the judge's verdict and ends the
+loop when the status is <code>pass</code>.</p>
+<hr />
+<h4 id="step-2--a-judge-that-answers-in-json">Step 2 — A Judge That
+Answers in JSON</h4>
+<p>The judge has no tools. Its answer is a Pydantic model:</p>
+<pre class="python"><code>class JudgeFeedback(BaseModel):
+    &quot;&quot;&quot;Structured feedback from the Judge agent.&quot;&quot;&quot;
+    status: Literal[&quot;pass&quot;, &quot;fail&quot;] = Field(
+        description=&quot;Whether the research is sufficient (&#39;pass&#39;) or needs more work (&#39;fail&#39;).&quot;
+    )
+    feedback: str = Field(
+        description=&quot;Detailed feedback on what is missing or needs clarification if status is &#39;fail&#39;. If &#39;pass&#39;, a brief confirmation.&quot;
+    )</code></pre>
+<p>ADK passes it as <code>output_schema</code>, LiteLLM sends it to vLLM
+as a <code>json_schema</code> response format, and the loop's decision
+becomes a string comparison in code.</p>
+<hr />
+<h4 id="step-3--pointing-four-agents-at-one-vllm">Step 3 — Pointing Four
+Agents at One vLLM</h4>
+<p>All the agents that call a model share one function. LiteLLM's OpenAI
+client does the work, and the address comes from the environment:</p>
+<pre class="python"><code>def gemma_model() -&gt; LiteLlm:
+    return RetryEmptyLiteLlm(
+        model=&quot;openai/&quot; + os.environ.get(&quot;GEMMA_MODEL&quot;, &quot;google/gemma-4-E2B-it&quot;),
+        api_base=os.environ.get(&quot;GEMMA_API&quot;, &quot;http://127.0.0.1:8000/v1&quot;),
+        api_key=&quot;local&quot;,  # vLLM here checks no key; LiteLLM needs one set
+        **sampling(),
+    )</code></pre>
+<p><code>RetryEmptyLiteLlm</code> asks again when a turn comes back with
+no text and no tool call. <code>sampling()</code> sends Gemma 4's own
+settings with every request: temperature 1.0, top-k 64, top-p 0.95.</p>
+<hr />
+<h4 id="step-4--starting-the-agents-at-boot">Step 4 — Starting the
+Agents at Boot</h4>
+<p>The TPU's startup script starts vLLM in Docker and waits until it is
+ready. <code>make up</code> adds <code>loop_boot.sh</code> to the end of
+it. That part downloads the directory from GitHub, builds the agents'
+container and starts it:</p>
+<pre class="bash"><code>sudo docker build -q -t adk-loop -f Dockerfile.agent .
+sudo docker run -d --name adk-loop --restart unless-stopped --net=host \
+  -e GEMMA_MODEL=&quot;$VLLM_MODEL&quot; -e GEMMA_API=http://127.0.0.1:8000/v1 \
+  -e APP_HOST=0.0.0.0 -e APP_PORT=&quot;$LOOP_PORT&quot; \
+  -v &quot;$LOOP_DIR:/app&quot; adk-loop ./run_local.sh</code></pre>
+<p>The container is <code>python:3.13-slim</code>, because the TPU image
+ships Python 3.10.12 and google-adk needs 3.11 or later.
+<code>APP_HOST=0.0.0.0</code> applies to the web app alone.</p>
+<hr />
+<h4 id="step-5--opening-the-web-port">Step 5 — Opening the Web Port</h4>
+<p>Two things open port 8080: a firewall rule for a network tag, and
+that tag on the TPU VM. <code>make up</code> runs
+<code>make firewall</code> first, which creates the rule if the project
+does not have it:</p>
+<pre class="plaintext"><code>$ make firewall
+allow-vllm-8080 0.0.0.0/0   tcp:8080    vllm-server</code></pre>
+<p>The queued resource is then created with
+<code>--tags=vllm-server</code>.</p>
+<hr />
+<h4 id="mag_right-tip-limit-who-can-reach-it">🔎 Tip: Limit Who Can
+Reach It</h4>
+<p><code>0.0.0.0/0</code> is everyone. When the rule does not exist yet,
+<code>WEB_SOURCE</code> sets the address range it is created with:</p>
+<pre class="bash"><code>make up WEB_SOURCE=203.0.113.7/32</code></pre>
+<p>An existing rule keeps its range, so change that one with
+<code>gcloud compute firewall-rules update</code>.
+<code>make tunnel</code> needs no open port at all: it puts the web app
+on <code>localhost:8000</code> over SSH.</p>
+<hr />
+<h4 id="step-6--one-command">Step 6 — One Command</h4>
+<pre class="bash"><code>make up               # flex-start v5e-1, 2-hour limit: vLLM, then the agents, all on the VM
+make wait             # until vLLM, then the web app, answer on the external IP
+make url              # http://&lt;tpu-ip&gt;:8080/</code></pre>
+<p>From the request to a web page that answers took 20 minutes 52
+seconds. The TPU VM itself arrived in 45 seconds; nearly all of the rest
+is vLLM downloading, loading and compiling the model. The agents and web
+app were up a little over a minute after vLLM:</p>
+<pre class="plaintext"><code># queued resource created 2026-12-19T13:35:41Z (08:35:41 EST)
+08:55:25 vLLM up: http://136.85.156.192:8000/v1
+08:56:40 web app up: http://136.85.156.192:8080/</code></pre>
+<p>The listening ports on the VM match the table above:</p>
+<pre class="plaintext"><code>0.0.0.0:8080    python3   web app
+0.0.0.0:8000    vllm
+127.0.0.1:8001  python3   researcher
+127.0.0.1:8002  python3   judge
+127.0.0.1:8003  python3   content builder
+127.0.0.1:8004  python3   orchestrator</code></pre>
+<hr />
+<h4 id="step-7--a-course-through-the-public-port">Step 7 — A Course
+Through the Public Port</h4>
+<p>A request from the laptop to the TPU's public address, on the
+endpoint the web page uses:</p>
+<pre class="bash"><code>curl -sN -X POST http://&lt;tpu-ip&gt;:8080/api/chat_stream -H &#39;content-type: application/json&#39; \
+  -d &#39;{&quot;message&quot;:&quot;Create a short course about the Apollo 11 moon landing.&quot;}&#39;</code></pre>
+<p>It streams one JSON line per stage, then the course. This one
+finished in about a minute:</p>
+<pre class="plaintext"><code>http 200  total 61.609076 s</code></pre>
+<p>In the browser, over <code>make tunnel</code>, the page shows each
+stage as it runs (Researching, Fact-Checking, Writing). The topic "how
+bees make honey" came back as a course with eight modules and a table of
+contents.</p>
+<hr />
+<h4 id="step-8--six-topics-scored-by-code">Step 8 — Six Topics, Scored
+by Code</h4>
+<p><code>make smoke</code> sends six topics through the web app on the
+VM. Code then reads the orchestrator's ADK session and checks each one:
+whether the researcher called its search tool, what the judge decided,
+how many rounds ran, and whether the course has a title and
+sections.</p>
+<pre class="plaintext"><code>topic                                 seconds  rounds  judge  sections
+the history of the Erie Canal            57.7       1  pass          6
+how vaccines train the immune system     48.6       1  pass          6
+the basics of photosynthesis             54.1       1  pass          5
+the French Revolution                    48.6       1  pass          4
+how TCP congestion control works         57.8       1  pass          5
+the life cycle of stars                  50.7       1  pass          5
+6 of 6 topics: course with H1 and H2, researcher searched Wikipedia</code></pre>
+<p>The check covers structure. Whether each course is factually right
+was not scored.</p>
+<hr />
+<h4 id="step-9--when-the-judge-says-no">Step 9 — When the Judge Says
+No</h4>
+<p>In all of those runs the judge passed the first round, so the repeat
+path needs its own test. <code>JUDGE_FAIL_FIRST=1</code> replaces the
+first verdict with a fixed <code>fail</code> and a request for dates,
+names and figures. Six topics, with the agents on the laptop and the
+model on the TPU:</p>
+<ul>
+<li>🟢 All six produced a course.</li>
+<li>🟢 Three took two rounds. On the other three the real judge also
+failed the second round, so they took three.</li>
+<li>⚠️ One topic still had a <code>fail</code> after the third round.
+The builder wrote the course anyway, because the loop ends at
+three.</li>
+<li>⚠️ The content builder's prompt doubled, from a median of 1,571
+tokens to 3,134. ADK's <code>RemoteA2aAgent</code> forwards the whole
+session, so the builder receives every research draft and every
+verdict.</li>
+</ul>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p>The same agent code and package versions, the same model and the same
+six topics:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/tpu-inference/main/tpu-vllm-v5e1-2b-adk-loop/docs/medium/img/devto-adk-loop-on-tpu-vm-table-2.png"
+alt="Table: Where the agents run, Courses, Median s per course, Range" /></p>
+<ul>
+<li><strong>TPU VM.</strong> 🟢 One command, one address, nothing
+running on the laptop. 🟢 Other people can open it. ⚠️ Gone when the TPU
+is.</li>
+<li><strong>Laptop.</strong> 🟢 Edit and rerun with no copy step. ⚠️ The
+application stops when the laptop does.</li>
+</ul>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>For writing the agents, the laptop. For showing them to someone or
+testing the whole application, the TPU VM: the speed is the same, and
+everything is behind one URL.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to run a four-agent ADK research and
+judge loop entirely on a Cloud TPU VM, next to Gemma 4 E2B on vLLM, with
+its web app open for testing. The key to the solution was a startup
+script that waits for vLLM and then starts the agents in a container on
+the host network. The results were:</p>
+<ul>
+<li>🟢 Six of six topics produced a course, at a median of 52.4 s.</li>
+<li>🟢 Every judge verdict was valid JSON.</li>
+<li>🟢 The web app answers on the VM's public port 8080, with no manual
+step after <code>make up</code>.</li>
+<li>🟢 With a forced first <code>fail</code>, the loop repeated and
+still produced six of six courses.</li>
+<li>⚠️ The agents ran no faster beside the model than from a
+laptop.</li>
+<li>⚠️ The public port has no login and no TLS.</li>
+</ul>
+<p>Scope: one Cloud TPU v5e-1 in us-west4-a (AMD EPYC 7B13 host), vLLM
+<code>0.35.0rc1.dev639+gb54e0cc44</code>, google-adk 2.17.1, a2a-sdk
+1.4.1, LiteLLM 1.114.1 (1.114.2 for the boot timing and the Apollo 11
+request), google-genai 3.12.0, Python 3.13.18 in the container, on
+2026-12-18 and 2026-12-19. The laptop is an i7-1360P with Python 3.14.7.
+The laptop runs and the copied-over VM runs used one TPU; the
+<code>make up</code> runs used another of the same type. Gemma 4 E2B
+(<code>google/gemma-4-E2B-it</code>), one course at a time, one run per
+topic in each set. The forced-<code>fail</code> runs had the agents on
+the laptop only.</p>
+<p>The strategy for running a multi-agent ADK loop on a Cloud TPU VM
+next to Gemma 4 was validated with an incremental step by step
+approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/tpu-inference/tree/main/tpu-vllm-v5e1-2b-adk-loop">tpu-vllm-v5e1-2b-adk-loop
+on GitHub</a></li>
+<li><a
+href="https://dev.to/gde/the-adk-hello-world-on-a-cloud-tpu-vm-next-to-gemma-4-5b9b">The
+ADK Hello World on a Cloud TPU VM, Next to Gemma 4</a></li>
+<li><a
+href="https://dev.to/gde/updating-googles-multi-agent-codelab-for-adk-20-and-a2a-1x-4cpg">Updating
+Google's Multi-Agent Codelab for ADK 2.0 and A2A 1.x</a></li>
+<li><a
+href="https://github.com/xbill9/multi-agent-loop-gemma4-local">multi-agent-loop-gemma4-local
+on GitHub</a></li>
+<li><a href="https://google.github.io/adk-docs/">Agent Development
+Kit</a></li>
+<li><a href="https://github.com/vllm-project/tpu-inference">vLLM
+TPU</a></li>
+<li><a
+href="https://docs.cloud.google.com/tpu/docs/queued-resources">Cloud TPU
+queued resources</a></li>
+<li><a href="https://huggingface.co/google/gemma-4-E2B-it">Gemma 4 E2B
+on Hugging Face</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>
